@@ -1,0 +1,30 @@
+# Plan de desarrollo
+
+Propuesta de trabajo para revisar en equipo. Cada versión debe poder ejecutarse y superar las pruebas de las funciones incorporadas. No se publicará una versión como terminada hasta comprobarla.
+
+| Versión | Objetivo | Criterio de aceptación |
+| --- | --- | --- |
+| 0.1.0 | Flujo básico | Completar una entrevista, consultar tiempos, cancelar y volver al inicio. |
+| 0.2.0 | Cámara y micrófono | Previsualizar, manejar permisos denegados y detener todas las pistas al salir. |
+| 0.3.0 | Audio | Medir nivel y detectar pausas aproximadas; comprobar con sonido y silencio. |
+| 0.4.0 | Voz a texto | Obtener transcripción cuando esté disponible; estimar palabras por minuto y muletillas. Informar si no se puede medir. |
+| 0.5.0 | Visión | Estimar postura y orientación de cabeza con MediaPipe; distinguir ausencia de datos y evitar conclusiones sobre emociones. |
+| 0.6.0 | Integración | Realizar la sesión sin interrupciones y recoger métricas con marcas de tiempo. |
+| 0.7.0 | Informe | Mostrar datos medidos, gráficas y recomendaciones sencillas; distinguir las métricas no disponibles. |
+| 0.8.0 | Síntesis y accesibilidad | Leer el informe mediante TTS, detener la lectura, utilizar teclado y adaptar la interfaz. |
+| 0.9.0 | Evaluación | Probar con voluntarios, recoger problemas de uso y corregir errores. |
+| 1.0.0 | Entrega | Documentación, pruebas, instrucciones de ejecución y demostración reproducible. |
+
+## Relación con la asignatura
+
+El planteamiento del proyecto recoge interacción multimodal (cámara, micrófono, texto y voz), interacción implícita con permiso explícito y retroalimentación al finalizar. La captura de voz, reconocimiento del habla y síntesis se relacionan con el trabajo de laboratorio de voz. Las herramientas concretas se elegirán tras comprobar sus límites y la compatibilidad con los navegadores.
+
+## Organización propuesta
+
+Abdelmouiz: flujo de entrevista, interfaz, reconocimiento y análisis de voz, informe. Pablo: acceso a dispositivos, visión por computador, integración multimedia. Los dos: revisión de cambios, pruebas con usuarios y documentación. Reparto sujeto a acuerdo del equipo.
+
+Usar `main` para el estado estable. Crear ramas cortas `feature/...` o `fix/...` y abrir una pull request para que el compañero revise. Hacer commits cuando se realicen cambios reales. Etiquetar las versiones después de las pruebas, sin alterar fechas ni simular contribuciones.
+
+## Tecnologías
+
+La base usa HTML, CSS y JavaScript modular sin dependencias, para probar el flujo antes de introducir librerías. En las siguientes versiones se evaluarán MediaPipe, Web Audio API, SpeechRecognition y SpeechSynthesis. Si el reconocimiento del navegador no es suficiente, se estudiará un servicio STT con consentimiento y sin credenciales en el frontend. Se decidirá en equipo si hace falta un framework o un backend.

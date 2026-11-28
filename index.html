@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TalkSense | Entrenador de entrevistas</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">Talk<span>Sense</span></a>
+    <span class="version">Prototipo 0.1.0</span>
+  </header>
+  <main class="container">
+    <section id="welcome" class="panel" aria-labelledby="welcome-title">
+      <p class="eyebrow">PRÁCTICA DE ENTREVISTAS</p>
+      <h1 id="welcome-title" tabindex="-1">Prepara tu próxima entrevista</h1>
+      <p class="intro">Responde a varias preguntas habituales a tu ritmo. Al finalizar podrás consultar el tiempo dedicado a cada respuesta.</p>
+      <div class="info-grid">
+        <div><strong>4 preguntas</strong><span>Entrevista general</span></div>
+        <div><strong>Sin límite</strong><span>Tú decides cuándo avanzar</span></div>
+      </div>
+      <p class="note">Esta primera versión no activa la cámara ni el micrófono, ni analiza tus respuestas. No se graban datos de audio o vídeo.</p>
+      <button id="start" class="primary">Empezar entrevista</button>
+    </section>
+
+    <section id="interview" class="panel" hidden aria-labelledby="question">
+      <div class="session-meta">
+        <span id="progress-label"></span>
+        <span class="timer" id="timer" aria-label="Tiempo de la pregunta">00:00</span>
+      </div>
+      <progress id="progress" value="1" max="4" aria-label="Progreso de la entrevista"></progress>
+      <p class="eyebrow question-label">PREGUNTA</p>
+      <h1 id="question" tabindex="-1"></h1>
+      <p class="intro" id="hint"></p>
+      <p class="note">Responde en voz alta. Pulsa el botón cuando hayas terminado tu respuesta.</p>
+      <div class="actions">
+        <button id="next" class="primary">Siguiente pregunta</button>
+        <button id="cancel" class="secondary">Cancelar entrevista</button>
+      </div>
+    </section>
+
+    <section id="result" class="panel" hidden aria-labelledby="result-title">
+      <p class="eyebrow">RESUMEN DE LA SESIÓN</p>
+      <h1 id="result-title" tabindex="-1">Entrevista finalizada</h1>
+      <div class="info-grid">
+        <div><strong id="completed"></strong><span>Preguntas completadas</span></div>
+        <div><strong id="total"></strong><span>Tiempo de respuesta acumulado</span></div>
+      </div>
+      <h2>Tiempo por pregunta</h2>
+      <ol id="details" class="details"></ol>
+      <p class="note">Estos datos solo reflejan el tiempo de práctica. No constituyen una valoración de tu desempeño.</p>
+      <button id="restart" class="primary">Volver al inicio</button>
+    </section>
+  </main>
+  <footer>Proyecto DSSII · UCLM · 2026/2027</footer>
+</body>
+</html>
