@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./">Talk<span>Sense</span></a>
-    <span class="version">Prototipo 0.1.0</span>
+    <span class="version">Prototipo 0.2.0</span>
   </header>
   <main class="container">
     <section id="welcome" class="panel" aria-labelledby="welcome-title">
@@ -21,7 +21,7 @@
         <div><strong>4 preguntas</strong><span>Entrevista general</span></div>
         <div><strong>Sin límite</strong><span>Tú decides cuándo avanzar</span></div>
       </div>
-      <p class="note">Esta primera versión no activa la cámara ni el micrófono, ni analiza tus respuestas. No se graban datos de audio o vídeo.</p>
+      <p class="note">Puedes utilizar la cámara y el micrófono durante la práctica si lo deseas. En esta versión no se graba, envía ni analiza el audio o el vídeo.</p>
       <button id="start" class="primary">Empezar entrevista</button>
     </section>
 
@@ -35,6 +35,24 @@
       <h1 id="question" tabindex="-1"></h1>
       <p class="intro" id="hint"></p>
       <p class="note">Responde en voz alta. Pulsa el botón cuando hayas terminado tu respuesta.</p>
+      <section class="device-panel" aria-labelledby="devices-title">
+        <h2 id="devices-title">Cámara y micrófono</h2>
+        <p class="device-help">Los dispositivos son opcionales. Puedes activarlos o desactivarlos en cualquier momento.</p>
+        <div class="device-grid">
+          <div class="device-card">
+            <div class="preview" id="preview-placeholder">Cámara desactivada</div>
+            <video id="camera-preview" class="preview" autoplay muted playsinline aria-label="Vista previa de la cámara" hidden></video>
+            <button type="button" class="secondary device-button" id="camera-toggle">Activar cámara</button>
+            <p class="device-status" id="camera-status" role="status">Desactivada</p>
+          </div>
+          <div class="device-card">
+            <h3>Micrófono</h3>
+            <p class="device-help">Comprueba el acceso al micrófono. El análisis del sonido se incorporará en otra versión.</p>
+            <button type="button" class="secondary device-button" id="microphone-toggle">Activar micrófono</button>
+            <p class="device-status" id="microphone-status" role="status">Desactivado</p>
+          </div>
+        </div>
+      </section>
       <div class="actions">
         <button id="next" class="primary">Siguiente pregunta</button>
         <button id="cancel" class="secondary">Cancelar entrevista</button>
