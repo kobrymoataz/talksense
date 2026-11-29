@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.5.0
+
+- Análisis visual opcional con MediaPipe Pose Landmarker Lite, carga bajo demanda y procesamiento en el navegador.
+- Mediciones 2D de hombros y cabeza, desplazamientos relativos y cobertura por fotogramas.
+- Resultados visuales globales y por pregunta, con estados de datos parciales o no disponibles.
+- Liberación del modelo y control de descargas pendientes, errores y desconexiones.
+- Conservación de la identidad visual y de los módulos de audio, transcripción y sesión.
+- Documentación de límites, privacidad y pruebas. Ver [verificación](docs/verification-0.5.0.md).
+
 ## 0.4.1
 
 - Nueva identidad TalkSense a partir del logotipo aprobado: archivos para fondos claros y oscuros, símbolo, iconos e imagen social.

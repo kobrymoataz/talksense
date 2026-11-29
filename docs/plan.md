@@ -9,7 +9,7 @@ Propuesta de trabajo para revisar en equipo. Cada versión debe poder ejecutarse
 | 0.3.0 | Audio | Medir nivel y detectar pausas aproximadas; comprobar con sonido y silencio. |
 | 0.4.0 | Voz a texto | Obtener transcripción cuando esté disponible; estimar palabras por minuto y muletillas. Informar si no se puede medir. |
 | 0.4.1 | Identidad visual y experiencia | Rediseñar inicio, Studio e Insights; conservar las funciones; probar temas, tamaños y navegación. |
-| 0.5.0 | Visión | Estimar postura y orientación de cabeza con MediaPipe; distinguir ausencia de datos y evitar conclusiones sobre emociones. |
+| 0.5.0 | Visión | Medir inclinaciones y referencias geométricas de cabeza/hombros con MediaPipe; distinguir cobertura y datos no disponibles. Verificar con cámara real. |
 | 0.6.0 | Integración | Realizar la sesión sin interrupciones y recoger métricas con marcas de tiempo. |
 | 0.7.0 | Informe | Mostrar datos medidos, gráficas y recomendaciones sencillas; distinguir las métricas no disponibles. |
 | 0.8.0 | Síntesis y accesibilidad | Leer el informe mediante TTS, detener la lectura, utilizar teclado y adaptar la interfaz. |
@@ -28,4 +28,4 @@ Usar `main` para el estado estable. Crear ramas cortas `feature/...` o `fix/...`
 
 ## Tecnologías
 
-La base usa HTML, CSS y JavaScript modular sin dependencias, para probar el flujo antes de introducir librerías. En las siguientes versiones se evaluarán MediaPipe, Web Audio API, SpeechRecognition y SpeechSynthesis. Si el reconocimiento del navegador no es suficiente, se estudiará un servicio STT con consentimiento y sin credenciales en el frontend. Se decidirá en equipo si hace falta un framework o un backend.
+La base usa HTML, CSS y JavaScript modular sin proceso de compilación. Se utilizan Web Audio API, SpeechRecognition y MediaPipe (carga externa bajo demanda); en las siguientes versiones se integrarán y se evaluará SpeechSynthesis. Si el reconocimiento del navegador no es suficiente, se estudiará un servicio STT con consentimiento y sin credenciales en el frontend. Se decidirá en equipo si hace falta un framework o un backend.

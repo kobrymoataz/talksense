@@ -50,15 +50,15 @@
       </div>
       <section id="como-funciona" class="home-section" aria-labelledby="how-title">
         <div class="section-heading"><p class="eyebrow">EL PROCESO</p><h2 id="how-title">Una sesión en tres pasos</h2></div>
-        <ol class="steps"><li><span>01</span><h3>Prepárate.</h3><p>Elige si quieres utilizar la cámara, el micrófono o la transcripción.</p></li><li><span>02</span><h3>Practica.</h3><p>Responde a cuatro preguntas habituales sin interrupciones.</p></li><li><span>03</span><h3>Revisa tus resultados.</h3><p>Consulta tiempos, indicadores de audio y el texto reconocido, si está disponible.</p></li></ol>
+        <ol class="steps"><li><span>01</span><h3>Prepárate.</h3><p>Elige si quieres utilizar la cámara, el micrófono o la transcripción.</p></li><li><span>02</span><h3>Practica.</h3><p>Responde a cuatro preguntas habituales sin interrupciones.</p></li><li><span>03</span><h3>Revisa tus resultados.</h3><p>Consulta tiempos, indicadores de audio y postura, y el texto reconocido si está disponible.</p></li></ol>
       </section>
       <section class="capabilities home-section" aria-labelledby="capabilities-title">
         <div><p class="eyebrow">HERRAMIENTAS DISPONIBLES</p><h2 id="capabilities-title">Conoce tu práctica.</h2><p class="intro">Indicadores observables, sin juicios sobre tu personalidad ni puntuaciones de selección.</p></div>
-        <dl><div><dt>Entrevista guiada</dt><dd>Preguntas, temporizador y avance manual.</dd></div><div><dt>Análisis de audio</dt><dd>Nivel de señal digital y pausas estimadas.</dd></div><div><dt>Reconocimiento de voz</dt><dd>Transcripción opcional en español, según el navegador.</dd></div><div><dt>Resumen de la sesión</dt><dd>Tiempos por pregunta y métricas disponibles.</dd></div></dl>
+        <dl><div><dt>Entrevista guiada</dt><dd>Preguntas, temporizador y avance manual.</dd></div><div><dt>Análisis de audio</dt><dd>Nivel de señal digital y pausas estimadas.</dd></div><div><dt>Reconocimiento de voz</dt><dd>Transcripción opcional en español, según el navegador.</dd></div><div><dt>Análisis de postura</dt><dd>Mediciones visuales aproximadas con la cámara, si lo activas.</dd></div><div><dt>Resumen de la sesión</dt><dd>Tiempos por pregunta y métricas disponibles.</dd></div></dl>
       </section>
       <section id="privacidad" class="privacy-section home-section" aria-labelledby="privacy-title">
         <div><p class="eyebrow">TÚ DECIDES</p><h2 id="privacy-title">Tu práctica, bajo tu control.</h2></div>
-        <div><p>La cámara y el análisis acústico funcionan localmente. No se activan sin tu permiso y puedes desactivarlos en cualquier momento.</p><p>La transcripción es una función independiente y opcional: el servicio del navegador puede procesar el audio por Internet. TalkSense no guarda grabaciones ni conserva el informe después de salir de la sesión.</p></div>
+        <div><p>La cámara y el análisis acústico funcionan localmente. El análisis visual es opcional: descarga MediaPipe y su modelo, procesa los fotogramas en el dispositivo y puede enviar métricas de uso del SDK a Google. No se activan sin tu permiso y puedes desactivarlos en cualquier momento.</p><p>La transcripción es una función independiente y opcional: el servicio del navegador puede procesar el audio por Internet. TalkSense no guarda grabaciones ni conserva el informe después de salir de la sesión.</p></div>
       </section>
     </section>
 
@@ -102,6 +102,12 @@
             <p class="device-help audio-status" id="audio-status" role="status">Análisis de audio desactivado.</p>
             <button type="button" class="secondary device-button" id="audio-resume" hidden>Reanudar análisis</button>
           </div>
+        </div>
+        <div class="speech-panel" aria-labelledby="pose-title">
+          <h3 id="pose-title">Análisis de postura</h3>
+          <p class="device-help">Opcional. Activa la cámara y encuadra la cabeza y los hombros. MediaPipe descarga sus archivos por Internet y analiza la imagen en el dispositivo; puede enviar métricas técnicas de uso a Google. No se muestran valoraciones durante la respuesta.</p>
+          <button type="button" class="secondary" id="pose-toggle" disabled aria-pressed="false">Activar análisis visual</button>
+          <p class="device-status" id="pose-status" role="status">Activa la cámara para habilitar esta opción.</p>
         </div>
         <div class="speech-panel" aria-labelledby="speech-title">
           <h3 id="speech-title">Reconocimiento de voz</h3>
@@ -155,11 +161,28 @@
           <div id="speech-details" class="speech-details"></div>
         </div>
       </section>
+      <section class="audio-result" aria-labelledby="pose-result-title">
+        <h2 id="pose-result-title">Análisis de postura</h2>
+        <p id="pose-empty" class="note">No hay fotogramas analizados. Activa la cámara y el análisis visual durante una nueva sesión.</p>
+        <div id="pose-summary" hidden>
+          <div class="info-grid pose-grid">
+            <div><strong id="pose-frames"></strong><span>Fotogramas analizados</span></div>
+            <div><strong id="pose-coverage"></strong><span>Fotogramas con alguna medida válida</span></div>
+            <div><strong id="pose-shoulders"></strong><span>Inclinación media de hombros</span><small id="pose-shoulders-count"></small></div>
+            <div><strong id="pose-head"></strong><span>Inclinación media de cabeza (línea de ojos)</span><small id="pose-head-count"></small></div>
+            <div><strong id="pose-offset"></strong><span>Desplazamiento de nariz respecto a hombros</span><small id="pose-offset-count"></small></div>
+            <div><strong id="pose-face"></strong><span>Descentrado de nariz entre orejas</span><small id="pose-face-count"></small></div>
+          </div>
+          <h3>Postura por pregunta</h3>
+          <ol id="pose-details" class="audio-details"></ol>
+          <p class="note">Mediciones aproximadas en 2D, en valor absoluto. Los porcentajes de desplazamiento son relativos a la separación de hombros u orejas, no puntuaciones. Se requieren al menos tres fotogramas válidos para cada media. La perspectiva, la iluminación y la visibilidad de los puntos afectan a las medidas. No equivalen a contacto visual, giro exacto de cabeza ni evaluación clínica. La cobertura se refiere a los fotogramas analizados, no al tiempo de entrevista.</p>
+        </div>
+      </section>
       <p class="note">Estos datos describen la práctica, no evalúan la calidad de las respuestas ni la personalidad.</p>
       <button id="restart" class="primary">Volver al inicio</button>
     </section>
   </main>
-  <footer><div class="footer-inner"><div><strong>TalkSense</strong><p>Práctica de comunicación profesional.</p></div><div><p>Proyecto académico DSSII · ESI · UCLM · 2026/2027</p><a href="https://github.com/kobrymoataz/talksense">Código fuente</a> <span>· Versión 0.4.1</span></div></div></footer>
+  <footer><div class="footer-inner"><div><strong>TalkSense</strong><p>Práctica de comunicación profesional.</p></div><div><p>Proyecto académico DSSII · ESI · UCLM · 2026/2027</p><a href="https://github.com/kobrymoataz/talksense">Código fuente</a> <span>· Versión 0.5.0</span></div></div></footer>
   <dialog id="cancel-dialog" aria-labelledby="cancel-title"><h2 id="cancel-title">¿Salir de la entrevista?</h2><p>Se perderán los resultados de esta sesión. La cámara y el micrófono se desactivarán.</p><form method="dialog" class="actions"><button class="secondary" value="stay" autofocus>Continuar entrevista</button><button class="danger" value="leave">Salir de la entrevista</button></form></dialog>
 </body>
 </html>
