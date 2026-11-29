@@ -19,7 +19,7 @@ La falta de práctica puede dificultar la preparación de una entrevista laboral
 
 ## Estado del proyecto
 
-Versión **0.5.0**. El proyecto está en desarrollo.
+Versión **0.6.0**. El proyecto está en desarrollo.
 
 - Cuatro preguntas, avance manual, temporizador, cancelación y resumen de tiempos (v0.1.0).
 - Acceso opcional e independiente a cámara y micrófono, con vista previa local de vídeo y estado de cada dispositivo (v0.2.0).
@@ -32,7 +32,11 @@ Versión **0.5.0**. El proyecto está en desarrollo.
 
 - Análisis visual opcional con MediaPipe: inclinación proyectada de hombros y cabeza, desplazamientos relativos y cobertura por fotograma y pregunta (v0.5.0).
 
-Consulta el [sistema de diseño](docs/design-system.md), el [registro de cambios](CHANGELOG.md) y las [pruebas de esta versión](docs/verification-0.5.0.md). Todavía no hay recomendaciones automáticas. TalkSense no guarda grabaciones.
+- Preparación previa con categoría, nivel, cantidad de preguntas y prueba opcional de cámara y señal del micrófono. Banco de 40 preguntas, sin repetición dentro de una sesión (v0.6.0).
+- Análisis acústico independiente de la transcripción; activación explícita de cada dispositivo y modalidad. Las pruebas previas no se incluyen en el informe.
+- Un registro por pregunta con los tres tipos de análisis, tiempos relativos y tabla de cobertura en Insights.
+
+Consulta el [sistema de diseño](docs/design-system.md), el [registro de cambios](CHANGELOG.md) y las [pruebas de esta versión](docs/verification-0.6.0.md). Todavía no hay recomendaciones automáticas. TalkSense no guarda grabaciones.
 
 ## Tecnologías
 
@@ -46,7 +50,7 @@ Con Python 3 instalado, desde la raíz del proyecto:
 python -m http.server 8000
 ```
 
-En macOS/Linux, si es necesario, utiliza `python3` en lugar de `python`. Abre [http://localhost:8000](http://localhost:8000) y pulsa «Empezar entrevista». Para probar los dispositivos, pulsa sus botones y acepta los permisos del navegador. Se necesita HTTPS o localhost para acceder a ellos.
+En macOS/Linux, si es necesario, utiliza `python3` en lugar de `python`. Abre [http://localhost:8000](http://localhost:8000) y pulsa «Iniciar entrevista». Configura la práctica y prueba los dispositivos si deseas utilizarlos. Pulsa «Comenzar entrevista» para iniciar el tiempo. Se necesita HTTPS o localhost para acceder a ellos.
 
 Para detener el servidor, pulsa Ctrl+C.
 
@@ -58,7 +62,7 @@ Con Node.js 20 o posterior:
 npm test
 ```
 
-Prueba manual: completa las cuatro preguntas y comprueba el resumen. Activa y desactiva cada dispositivo por separado, deniega un permiso, cancela una entrevista y comprueba que la cámara y el micrófono se detienen al finalizar. Prueba también sin dispositivos y en una pantalla pequeña.
+Prueba manual: elige una categoría, nivel y cantidad de preguntas; completa la entrevista y comprueba el resumen. Prueba los modos de 3 y 10 preguntas y verifica que no se repiten. Comprueba que las mediciones previas no aparecen en los resultados. Activa y desactiva cada dispositivo por separado, deniega un permiso, cancela una entrevista y comprueba que la cámara y el micrófono se detienen al finalizar. Prueba también sin dispositivos y en una pantalla pequeña.
 
 Para el audio: habla durante unos segundos, guarda silencio al menos un segundo y vuelve a hablar. Cambia de pregunta y desactiva el micrófono durante otra respuesta. Comprueba el informe por pregunta y que los intervalos sin micrófono no se contabilizan como pausas. Repite la entrevista sin micrófono para comprobar el mensaje de datos no disponibles.
 
@@ -71,7 +75,9 @@ Para la visión: activa primero la cámara, encuadra la cabeza y los hombros y a
 ```text
 index.html             Pantallas de la aplicación
 src/app.js             Interacción y flujo de entrevista
-src/session.js         Preguntas y estado de la sesión
+src/questions.js       Banco y selección de preguntas
+src/session.js         Estado y tiempos de la sesión
+src/session-analysis.js  Registro de modalidades y cobertura por respuesta
 src/devices.js         Acceso a los dispositivos y gestión de pistas
 src/audio.js           Cálculo de nivel RMS y pausas
 src/audio-monitor.js   Captura de muestras con Web Audio API
@@ -86,6 +92,14 @@ manifest.webmanifest   Metadatos e iconos para navegadores compatibles
 tests/                 Pruebas de lógica y dispositivos
 docs/plan.md           Plan de desarrollo
 ```
+
+## Preparación y sincronización de la sesión
+
+Se ofrecen cuatro categorías de diez preguntas cada una: entrevista general, primer empleo y prácticas, entrevista técnica (informática) y competencias profesionales. Cada categoría contiene cinco preguntas iniciales y cinco avanzadas. La selección aleatoria no repite preguntas dentro de la sesión; el nivel mixto combina ambas dificultades. Se pueden elegir 3, 4 o 5 preguntas en nivel inicial/avanzado y hasta 10 en modo mixto. La práctica y el reconocedor utilizan español de España.
+
+La preparación permite comprobar la imagen y la señal digital del micrófono. El medidor previo utiliza el RMS de la entrada convertido a dBFS y se limita visualmente al intervalo de -60 a 0 dBFS. No es una medición acústica calibrada. Los dispositivos solo se solicitan cuando se pulsan sus controles. Se reutilizan las pistas ya autorizadas al entrar en Studio, sin volver a solicitarlas. Si se prepara la transcripción, esta no empieza hasta iniciar la entrevista; el modelo visual puede cargarse previamente, pero no se realiza inferencia durante la preparación. El análisis acústico se puede desactivar sin apagar el micrófono ni la transcripción.
+
+Cada respuesta contiene su identificador de pregunta, tiempos de inicio y fin relativos al comienzo de la sesión y un conjunto de estadísticas de audio, transcripción y postura. La transición de pregunta excluye el tiempo de cierre del reconocedor; las capturas tardías se descartan con los controles de sesión existentes. La tabla de cobertura presenta el tiempo acústico y de escucha como porcentajes aproximados del tiempo de respuesta, y la visión como recuento de fotogramas válidos/analizados. «Sin datos» no equivale a cero. La configuración, métricas y transcripciones no se almacenan de forma persistente.
 
 ## Cómo se analiza el audio
 
@@ -114,7 +128,7 @@ Las medias globales se ponderan por el número de fotogramas válidos para cada 
 
 ## Próximos pasos
 
-La siguiente versión (0.6.0) integrará el flujo de entrevista y las distintas modalidades, revisando su coordinación temporal, cobertura y compatibilidad. El plan completo está en [docs/plan.md](docs/plan.md).
+La siguiente versión (0.7.0) desarrollará el informe y la retroalimentación a partir de las mediciones disponibles, sin inventar puntuaciones ni inferir emociones. El plan completo está en [docs/plan.md](docs/plan.md).
 
 ## Alcance y privacidad
 

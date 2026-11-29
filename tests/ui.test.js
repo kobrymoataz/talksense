@@ -31,3 +31,10 @@ test('la versión visible coincide con package.json y existe reducción de movim
   assert.ok(html.includes(`Versión ${version}`));
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('la preparación empieza oculta y el panel de dispositivos conserva una única instancia', () => {
+  assert.match(html, /<section id="setup"[^>]*\bhidden/);
+  assert.equal(ids.filter(id => id === 'device-panel').length, 1);
+  assert.match(app, /\$\('setup-devices'\)\.append\(\$\('device-panel'\)\)/);
+  assert.match(app, /\$\('studio-grid'\)\.append\(\$\('device-panel'\)\)/);
+});
