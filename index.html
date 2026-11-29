@@ -10,18 +10,18 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./">Talk<span>Sense</span></a>
-    <span class="version">Prototipo 0.2.0</span>
+    <span class="version">Prototipo 0.3.0</span>
   </header>
   <main class="container">
     <section id="welcome" class="panel" aria-labelledby="welcome-title">
       <p class="eyebrow">PRÁCTICA DE ENTREVISTAS</p>
       <h1 id="welcome-title" tabindex="-1">Prepara tu próxima entrevista</h1>
-      <p class="intro">Responde a varias preguntas habituales a tu ritmo. Al finalizar podrás consultar el tiempo dedicado a cada respuesta.</p>
+      <p class="intro">Responde a varias preguntas habituales a tu ritmo. Al finalizar podrás consultar los tiempos de respuesta y, si activas el micrófono, un resumen de audio.</p>
       <div class="info-grid">
         <div><strong>4 preguntas</strong><span>Entrevista general</span></div>
         <div><strong>Sin límite</strong><span>Tú decides cuándo avanzar</span></div>
       </div>
-      <p class="note">Puedes utilizar la cámara y el micrófono durante la práctica si lo deseas. En esta versión no se graba, envía ni analiza el audio o el vídeo.</p>
+      <p class="note">La cámara y el micrófono son opcionales. Si activas el micrófono, analizaremos localmente el nivel de sonido y las pausas aproximadas. No se graban ni se envían audio o vídeo.</p>
       <button id="start" class="primary">Empezar entrevista</button>
     </section>
 
@@ -47,9 +47,11 @@
           </div>
           <div class="device-card">
             <h3>Micrófono</h3>
-            <p class="device-help">Comprueba el acceso al micrófono. El análisis del sonido se incorporará en otra versión.</p>
+            <p class="device-help">Activa el micrófono para medir el nivel de sonido y las pausas aproximadas. No se mostrará una valoración mientras respondes.</p>
             <button type="button" class="secondary device-button" id="microphone-toggle">Activar micrófono</button>
             <p class="device-status" id="microphone-status" role="status">Desactivado</p>
+            <p class="device-help audio-status" id="audio-status" role="status">Análisis de audio desactivado.</p>
+            <button type="button" class="secondary device-button" id="audio-resume" hidden>Reanudar análisis</button>
           </div>
         </div>
       </section>
@@ -68,7 +70,22 @@
       </div>
       <h2>Tiempo por pregunta</h2>
       <ol id="details" class="details"></ol>
-      <p class="note">Estos datos solo reflejan el tiempo de práctica. No constituyen una valoración de tu desempeño.</p>
+      <section class="audio-result" aria-labelledby="audio-title">
+        <h2 id="audio-title">Análisis de audio</h2>
+        <p id="audio-empty" class="note">No hay datos de audio suficientes. Puedes repetir la entrevista y activar el micrófono.</p>
+        <div id="audio-summary" hidden>
+          <div class="info-grid audio-grid">
+            <div><strong id="audio-measured"></strong><span>Tiempo de audio analizado</span></div>
+            <div><strong id="audio-mean"></strong><span>Nivel medio de señal</span></div>
+            <div><strong id="audio-pauses"></strong><span>Pausas estimadas</span></div>
+            <div><strong id="audio-quiet"></strong><span>Tiempo en pausas estimadas</span></div>
+          </div>
+          <h3>Audio por pregunta</h3>
+          <ol id="audio-details" class="audio-details"></ol>
+          <p class="note">Se considera pausa un tramo de señal baja de al menos un segundo. El ruido y la sensibilidad del micrófono pueden afectar al resultado. Los intervalos sin captura no cuentan como silencio. El nivel en dBFS es relativo a la señal digital, no una medición acústica calibrada.</p>
+        </div>
+      </section>
+      <p class="note">Estos datos describen la práctica, no evalúan la calidad de las respuestas ni la personalidad.</p>
       <button id="restart" class="primary">Volver al inicio</button>
     </section>
   </main>

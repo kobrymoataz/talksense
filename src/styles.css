@@ -66,3 +66,12 @@ video.preview { display: block; transform: scaleX(-1); object-fit: contain; back
 .device-status[data-state="on"] { color: #17613c; }
 .device-status[data-state="error"] { color: #a12622; }
 @media (max-width: 560px) { .device-grid { grid-template-columns: 1fr; } }
+
+.audio-status { margin-top: 12px; margin-bottom: 0; }
+.audio-result { border-top: 1px solid var(--line); margin-top: 24px; }
+.audio-result h3 { font-size: .96rem; }
+.audio-grid { margin: 16px 0 24px; }
+.audio-details { list-style: none; padding: 0; }
+.audio-details li { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.audio-details strong, .audio-details span { display: block; }
+.audio-details span { color: var(--muted); font-size: .9rem; margin-top: 3px; }
