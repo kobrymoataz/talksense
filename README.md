@@ -1,5 +1,7 @@
 # TalkSense
 
+![TalkSense](assets/brand/talksense-logo-light.png)
+
 Entrenador virtual de entrevistas de trabajo. Proyecto de Diseño de Sistemas Interactivos (DSSII), Escuela Superior de Informática de Ciudad Real, UCLM, curso 2026/2027.
 
 **[Probar TalkSense en GitHub Pages](https://kobrymoataz.github.io/talksense/)**
@@ -17,7 +19,7 @@ La falta de práctica puede dificultar la preparación de una entrevista laboral
 
 ## Estado del proyecto
 
-Versión **0.4.0**. El proyecto está en desarrollo.
+Versión **0.4.1**. El proyecto está en desarrollo.
 
 - Cuatro preguntas, avance manual, temporizador, cancelación y resumen de tiempos (v0.1.0).
 - Acceso opcional e independiente a cámara y micrófono, con vista previa local de vídeo y estado de cada dispositivo (v0.2.0).
@@ -26,6 +28,9 @@ Versión **0.4.0**. El proyecto está en desarrollo.
 - Análisis local del nivel de audio y de pausas estimadas, con resumen global y por pregunta (v0.3.0).
 
 - Reconocimiento de voz opcional en español, transcripción por pregunta, estimación de palabras por minuto de escucha y recuento de posibles muletillas (v0.4.0).
+- Identidad visual, inicio, Studio, Insights, temas claro/oscuro, movimiento accesible y confirmación de salida (v0.4.1).
+
+La versión 0.4.1 no modifica los algoritmos de medición ni añade análisis de postura. Consulta el [sistema de diseño](docs/design-system.md), el [registro de cambios](CHANGELOG.md) y las [pruebas](docs/verification-0.4.1.md).
 
 Todavía no hay detección de postura ni recomendaciones automáticas. TalkSense no guarda grabaciones.
 
@@ -70,7 +75,10 @@ src/audio.js           Cálculo de nivel RMS y pausas
 src/audio-monitor.js   Captura de muestras con Web Audio API
 src/speech.js          Recuento de palabras y posibles muletillas
 src/speech-recognition.js  Gestión del servicio de reconocimiento
-src/styles.css         Estilos y diseño adaptable
+src/styles.css         Tokens, componentes, temas, movimiento y diseño adaptable
+assets/brand/           Marca e iconos derivados del logotipo aprobado
+assets/graphics/        Gráfica decorativa Sense Signature
+manifest.webmanifest   Metadatos e iconos para navegadores compatibles
 tests/                 Pruebas de lógica y dispositivos
 docs/plan.md           Plan de desarrollo
 ```
@@ -94,3 +102,5 @@ La siguiente versión (0.5.0) incorporará la visión por computador para observ
 ## Alcance y privacidad
 
 La aplicación está pensada para practicar, no para seleccionar candidatos ni inferir emociones o personalidad. El análisis acústico y la vista previa de la cámara se realizan localmente. La transcripción es una función separada y requiere una acción explícita: según el navegador, el servicio de reconocimiento puede enviar el audio a sus servidores y aplicar sus propias condiciones de privacidad. Consulta el aviso antes de activarla. TalkSense no almacena ni envía grabaciones a un servidor propio. Las métricas y el texto reconocido se conservan en memoria hasta volver al inicio o cerrar la página. Evita usar información personal o confidencial en las respuestas. La cámara y el micrófono solo se solicitan al pulsar sus botones. No deben subirse grabaciones, credenciales ni datos de participantes al repositorio.
+
+La única preferencia que se conserva localmente es el tema visual (`talksense-theme`). No se almacena el contenido de la entrevista en el navegador de forma persistente.

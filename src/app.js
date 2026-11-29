@@ -8,6 +8,9 @@ import { createSpeechRecognition } from './speech-recognition.js';
 
 const $ = id => document.getElementById(id);
 const panels = ['welcome', 'interview', 'result'];
+const root = document.documentElement;
+const cancelDialog = $('cancel-dialog');
+let themeTimer;
 let session = null;
 let clock = null;
 let audioStats = createAudioStats();
@@ -24,6 +27,7 @@ let sessionId = 0;
 function renderSpeechControls() {
   const button = $('speech-toggle');
   button.disabled = !speech.supported || !micOn || advancing;
+  button.setAttribute('aria-pressed', String(speechEnabled));
   button.textContent = speechEnabled ? 'Desactivar transcripción' : 'Activar transcripción';
   $('speech-status').textContent = !speech.supported ? 'Este navegador no admite el reconocimiento de voz.' :
     !micOn ? 'Activa el micrófono para habilitar esta opción.' : speechMessage || 'Transcripción desactivada.';
@@ -80,6 +84,7 @@ function renderDevice(name, device, feminine) {
   const label = feminine ? 'cámara' : 'micrófono';
   const ending = feminine ? 'a' : 'o';
   const button = $(`${name}-toggle`);
+  button.setAttribute('aria-pressed', String(state === 'on'));
   button.textContent = state === 'pending' ? `Cancelar solicitud de ${label}` :
     `${state === 'on' ? 'Desactivar' : 'Activar'} ${label}`;
   const status = $(`${name}-status`);
@@ -114,7 +119,12 @@ function stopDevices() {
 
 function showPanel(name, heading) {
   panels.forEach(panel => { $(panel).hidden = panel !== name; });
-  $(heading).focus();
+  $('home-nav').hidden = name !== 'welcome';
+  $('nav-start').hidden = name !== 'welcome';
+  $('workspace-label').hidden = name === 'welcome';
+  $('workspace-label').textContent = name === 'interview' ? 'Studio / Entrevista' : 'Insights / Resultados';
+  $(heading).focus({ preventScroll: true });
+  if (name !== 'interview' || session.index === 0) window.scrollTo(0, 0);
 }
 
 function stopClock() {
@@ -130,7 +140,9 @@ function updateClock() {
 
 function showQuestion() {
   const question = questions[session.index];
+  $('question').classList.remove('question-enter');
   $('question').textContent = question.text;
+  requestAnimationFrame(() => { if (session && !session.finished) $('question').classList.add('question-enter'); });
   $('hint').textContent = question.hint;
   $('progress-label').textContent = `Pregunta ${session.index + 1} de ${questions.length}`;
   $('progress').max = questions.length;
@@ -162,13 +174,20 @@ function showResult() {
   $('total').textContent = formatTime(totalDuration(session));
   const details = $('details');
   details.replaceChildren();
+  const longest = Math.max(0, ...session.responses.map(response => response.durationMs));
   for (const response of session.responses) {
     const item = document.createElement('li');
     const question = document.createElement('span');
     question.textContent = questions[response.index].text;
     const time = document.createElement('strong');
     time.textContent = formatTime(response.durationMs);
-    item.append(question, time);
+    const track = document.createElement('span');
+    track.className = 'duration-track';
+    track.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('i');
+    bar.style.width = `${longest ? response.durationMs / longest * 100 : 0}%`;
+    track.append(bar);
+    item.append(question, time, track);
     details.append(item);
   }
   showAudioResult();
@@ -224,7 +243,7 @@ function showSpeechResult() {
     const result = summarizeSpeech(segments);
     const row = document.createElement('details');
     const title = document.createElement('summary');
-    title.textContent = `Pregunta ${index + 1} — ${result.wordCount ? `${result.wordCount} palabras` : 'Sin transcripción'}`;
+    title.textContent = `Pregunta ${index + 1} · ${result.wordCount ? `${result.wordCount} palabras` : 'Sin transcripción'}`;
     const detail = document.createElement('p');
     detail.textContent = result.transcript || 'No se han reconocido palabras.';
     const info = document.createElement('p');
@@ -279,8 +298,9 @@ function goHome() {
   audioResponses = [];
   speechSegments = [];
   speechResponses = [];
-  $('speech-details').replaceChildren();
+  for (const id of ['details', 'audio-details', 'speech-details', 'speech-filler-list', 'completed', 'total', 'audio-measured', 'audio-mean', 'audio-pauses', 'audio-quiet', 'speech-words', 'speech-rate', 'speech-fillers', 'speech-time']) $(id).replaceChildren();
   $('speech-summary').hidden = true;
+  $('audio-summary').hidden = true;
   showPanel('welcome', 'welcome-title');
 }
 
@@ -289,19 +309,48 @@ $('speech-toggle').addEventListener('click', () => {
   else enableSpeech();
 });
 renderSpeechControls();
+$('camera-toggle').setAttribute('aria-pressed', 'false');
+$('microphone-toggle').setAttribute('aria-pressed', 'false');
 $('camera-toggle').addEventListener('click', () => camera.toggle());
 $('audio-resume').addEventListener('click', () => audioMonitor.resume());
 document.addEventListener('visibilitychange', () => {
+  root.classList.toggle('tab-hidden', document.hidden);
   audioMonitor.breakSegment();
   if (document.hidden) disableSpeech();
 });
 $('microphone-toggle').addEventListener('click', () => microphone.toggle());
+function requestExit() {
+  if (!session || session.finished) { goHome(); return; }
+  if (cancelDialog.open) return;
+  cancelDialog.returnValue = 'stay';
+  cancelDialog.showModal();
+}
+
+cancelDialog.addEventListener('cancel', () => { cancelDialog.returnValue = 'stay'; });
+cancelDialog.addEventListener('close', () => { if (cancelDialog.returnValue === 'leave') goHome(); });
+$('home-link').addEventListener('click', event => {
+  if (!$('welcome').hidden) return;
+  event.preventDefault();
+  requestExit();
+});
+$('nav-start').addEventListener('click', startInterview);
+$('theme-select').value = root.dataset.theme || 'system';
+$('theme-select').addEventListener('change', event => {
+  const theme = event.target.value;
+  root.classList.add('theme-transition');
+  clearTimeout(themeTimer);
+  themeTimer = setTimeout(() => root.classList.remove('theme-transition'), 200);
+  if (theme === 'system') delete root.dataset.theme;
+  else root.dataset.theme = theme;
+  try { localStorage.setItem('talksense-theme', theme); } catch { /* El tema funciona sin almacenamiento. */ }
+});
 $('start').addEventListener('click', startInterview);
 $('next').addEventListener('click', nextQuestion);
-$('cancel').addEventListener('click', () => {
-  if (window.confirm('¿Quieres cancelar la entrevista? Se perderá el progreso.')) goHome();
-});
+$('cancel').addEventListener('click', requestExit);
 $('restart').addEventListener('click', goHome);
+window.addEventListener('beforeunload', event => {
+  if (session && !session.finished) { event.preventDefault(); event.returnValue = ''; }
+});
 window.addEventListener('pagehide', () => {
   stopClock();
   stopDevices();
