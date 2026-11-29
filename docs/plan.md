@@ -8,6 +8,7 @@ Propuesta de trabajo para revisar en equipo. Cada versión debe poder ejecutarse
 | 0.2.0 | Cámara y micrófono | Previsualizar, manejar permisos denegados y detener todas las pistas al salir. |
 | 0.3.0 | Audio | Medir nivel y detectar pausas aproximadas; comprobar con sonido y silencio. |
 | 0.4.0 | Voz a texto | Obtener transcripción cuando esté disponible; estimar palabras por minuto y muletillas. Informar si no se puede medir. |
+| 0.4.1 | Identidad visual y experiencia | Rediseñar inicio, Studio e Insights; conservar las funciones; probar temas, tamaños y navegación. |
 | 0.5.0 | Visión | Estimar postura y orientación de cabeza con MediaPipe; distinguir ausencia de datos y evitar conclusiones sobre emociones. |
 | 0.6.0 | Integración | Realizar la sesión sin interrupciones y recoger métricas con marcas de tiempo. |
 | 0.7.0 | Informe | Mostrar datos medidos, gráficas y recomendaciones sencillas; distinguir las métricas no disponibles. |
