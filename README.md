@@ -17,20 +17,21 @@ La falta de práctica puede dificultar la preparación de una entrevista laboral
 
 ## Estado del proyecto
 
-Versión **0.3.0**. El proyecto está en desarrollo.
+Versión **0.4.0**. El proyecto está en desarrollo.
 
 - Cuatro preguntas, avance manual, temporizador, cancelación y resumen de tiempos (v0.1.0).
 - Acceso opcional e independiente a cámara y micrófono, con vista previa local de vídeo y estado de cada dispositivo (v0.2.0).
 - Gestión de permisos, dispositivos no disponibles y desconexiones. Se cierran las pistas al terminar o cancelar.
 - La entrevista sigue funcionando si el usuario no concede permisos.
-
 - Análisis local del nivel de audio y de pausas estimadas, con resumen global y por pregunta (v0.3.0).
 
-Todavía no hay transcripción, cálculo de palabras por minuto, detección de postura ni recomendaciones automáticas. Tampoco se graban las respuestas.
+- Reconocimiento de voz opcional en español, transcripción por pregunta, estimación de palabras por minuto de escucha y recuento de posibles muletillas (v0.4.0).
+
+Todavía no hay detección de postura ni recomendaciones automáticas. TalkSense no guarda grabaciones.
 
 ## Tecnologías
 
-HTML, CSS y JavaScript modular; MediaDevices API (`getUserMedia`) para acceder a la cámara y al micrófono. Web Audio API (`AudioContext` y `AnalyserNode`) para analizar la señal. No hay dependencias externas ni servidor de aplicación. Más adelante se evaluarán reconocimiento del habla, MediaPipe y síntesis de voz.
+HTML, CSS y JavaScript modular; MediaDevices API (`getUserMedia`) para acceder a la cámara y al micrófono. Web Audio API (`AudioContext` y `AnalyserNode`) para analizar la señal. No hay dependencias externas ni servidor de aplicación. Web Speech API (`SpeechRecognition` o `webkitSpeechRecognition`) para la transcripción. Más adelante se evaluarán MediaPipe y síntesis de voz.
 
 ## Ejecutar en local
 
@@ -56,6 +57,8 @@ Prueba manual: completa las cuatro preguntas y comprueba el resumen. Activa y de
 
 Para el audio: habla durante unos segundos, guarda silencio al menos un segundo y vuelve a hablar. Cambia de pregunta y desactiva el micrófono durante otra respuesta. Comprueba el informe por pregunta y que los intervalos sin micrófono no se contabilizan como pausas. Repite la entrevista sin micrófono para comprobar el mensaje de datos no disponibles.
 
+Para la transcripción: usa un navegador compatible (por ejemplo, prueba Chrome con conexión a Internet). Activa el micrófono, lee el aviso y pulsa «Activar transcripción». Habla en español, cambia de pregunta y comprueba el informe. Prueba también la desactivación, el rechazo de permisos, una pérdida de conexión y una entrevista sin transcripción. Si el servicio se interrumpe, el botón permite reanudarlo. Los resultados tardíos de una pregunta no deben aparecer en otra.
+
 ## Organización
 
 ```text
@@ -65,6 +68,8 @@ src/session.js         Preguntas y estado de la sesión
 src/devices.js         Acceso a los dispositivos y gestión de pistas
 src/audio.js           Cálculo de nivel RMS y pausas
 src/audio-monitor.js   Captura de muestras con Web Audio API
+src/speech.js          Recuento de palabras y posibles muletillas
+src/speech-recognition.js  Gestión del servicio de reconocimiento
 src/styles.css         Estilos y diseño adaptable
 tests/                 Pruebas de lógica y dispositivos
 docs/plan.md           Plan de desarrollo
@@ -76,10 +81,16 @@ Cada 100 ms aproximadamente se obtiene una ventana de señal del micrófono con 
 
 Un tramo continuo de nivel RMS inferior a 0,02 (aprox. -34 dBFS) durante al menos 1 segundo se contabiliza como una pausa estimada. El umbral es inicial y depende del micrófono, la ganancia y el ruido de fondo: no es un detector de voz ni un indicador de nerviosismo. Las pausas se cuentan por pregunta. Los intervalos sin captura, las pestañas ocultas y las interrupciones del muestreo no cuentan como silencio.
 
+## Cómo se analiza el habla
+
+Se utiliza el reconocimiento del navegador en español (`es-ES`) con resultados finales. Se inicia de forma opcional después de activar el micrófono. Al cambiar de pregunta se cierra la captura anterior, esperando como máximo 1,5 segundos para recibir su último resultado. Si sigue activado, se inicia una nueva captura para la pregunta siguiente. Si el servicio se interrumpe, hay que activarlo de nuevo. El reconocimiento se detiene al desactivar el micrófono, ocultar la pestaña, cancelar o terminar la entrevista.
+
+Las palabras por minuto se estiman dividiendo las palabras reconocidas por el tiempo de escucha estimado. No equivalen a la velocidad real del habla: incluyen silencios dentro de la escucha y pueden faltar fragmentos. Si no hay texto reconocido, no se presenta una velocidad de cero. Se cuentan apariciones de «eh», «em», «mmm», «pues», «bueno» y «o sea» como **posibles muletillas**, sin interpretar el contexto. El motor puede omitirlas. La transcripción y la cobertura estimada por pregunta permiten interpretar los datos parciales.
+
 ## Próximos pasos
 
-La siguiente versión (0.4.0) incorporará el reconocimiento de voz, si el navegador lo permite, para calcular palabras por minuto y muletillas. El plan completo está en [docs/plan.md](docs/plan.md).
+La siguiente versión (0.5.0) incorporará la visión por computador para observar la postura y la orientación de la cabeza. El plan completo está en [docs/plan.md](docs/plan.md).
 
 ## Alcance y privacidad
 
-La aplicación está pensada para practicar, no para seleccionar candidatos ni inferir emociones o personalidad. El audio y el vídeo permanecen en el navegador; no se graban ni se envían. Solo se mantienen las métricas de la sesión en memoria, hasta volver al inicio o cerrar la página. La cámara y el micrófono solo se solicitan al pulsar sus botones. No deben subirse grabaciones, credenciales ni datos de participantes al repositorio.
+La aplicación está pensada para practicar, no para seleccionar candidatos ni inferir emociones o personalidad. El análisis acústico y la vista previa de la cámara se realizan localmente. La transcripción es una función separada y requiere una acción explícita: según el navegador, el servicio de reconocimiento puede enviar el audio a sus servidores y aplicar sus propias condiciones de privacidad. Consulta el aviso antes de activarla. TalkSense no almacena ni envía grabaciones a un servidor propio. Las métricas y el texto reconocido se conservan en memoria hasta volver al inicio o cerrar la página. Evita usar información personal o confidencial en las respuestas. La cámara y el micrófono solo se solicitan al pulsar sus botones. No deben subirse grabaciones, credenciales ni datos de participantes al repositorio.

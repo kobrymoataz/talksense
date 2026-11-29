@@ -10,18 +10,18 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./">Talk<span>Sense</span></a>
-    <span class="version">Prototipo 0.3.0</span>
+    <span class="version">Prototipo 0.4.0</span>
   </header>
   <main class="container">
     <section id="welcome" class="panel" aria-labelledby="welcome-title">
       <p class="eyebrow">PRÁCTICA DE ENTREVISTAS</p>
       <h1 id="welcome-title" tabindex="-1">Prepara tu próxima entrevista</h1>
-      <p class="intro">Responde a varias preguntas habituales a tu ritmo. Al finalizar podrás consultar los tiempos de respuesta y, si activas el micrófono, un resumen de audio.</p>
+      <p class="intro">Responde a varias preguntas habituales a tu ritmo. Al finalizar podrás consultar los tiempos de respuesta y, si activas el micrófono, un resumen de audio. También puedes activar el reconocimiento de voz en español.</p>
       <div class="info-grid">
         <div><strong>4 preguntas</strong><span>Entrevista general</span></div>
         <div><strong>Sin límite</strong><span>Tú decides cuándo avanzar</span></div>
       </div>
-      <p class="note">La cámara y el micrófono son opcionales. Si activas el micrófono, analizaremos localmente el nivel de sonido y las pausas aproximadas. No se graban ni se envían audio o vídeo.</p>
+      <p class="note">La cámara y el micrófono son opcionales. Si activas el micrófono, analizaremos localmente el nivel de sonido y las pausas aproximadas. El análisis de audio es local. La transcripción es opcional: el servicio del navegador puede procesar el audio por Internet. TalkSense no guarda grabaciones.</p>
       <button id="start" class="primary">Empezar entrevista</button>
     </section>
 
@@ -54,6 +54,12 @@
             <button type="button" class="secondary device-button" id="audio-resume" hidden>Reanudar análisis</button>
           </div>
         </div>
+        <div class="speech-panel" aria-labelledby="speech-title">
+          <h3 id="speech-title">Reconocimiento de voz</h3>
+          <p class="device-help">Opcional. En español (España). El navegador puede enviar audio a su propio servicio de reconocimiento. Activa primero el micrófono y pulsa el botón solo si aceptas este procesamiento. No se mostrarán resultados mientras respondes.</p>
+          <button type="button" class="secondary" id="speech-toggle" disabled>Activar transcripción</button>
+          <p class="device-status" id="speech-status" role="status">Activa el micrófono para habilitar esta opción.</p>
+        </div>
       </section>
       <div class="actions">
         <button id="next" class="primary">Siguiente pregunta</button>
@@ -83,6 +89,22 @@
           <h3>Audio por pregunta</h3>
           <ol id="audio-details" class="audio-details"></ol>
           <p class="note">Se considera pausa un tramo de señal baja de al menos un segundo. El ruido y la sensibilidad del micrófono pueden afectar al resultado. Los intervalos sin captura no cuentan como silencio. El nivel en dBFS es relativo a la señal digital, no una medición acústica calibrada.</p>
+        </div>
+      </section>
+      <section class="audio-result" aria-labelledby="speech-result-title">
+        <h2 id="speech-result-title">Reconocimiento de voz</h2>
+        <p id="speech-empty" class="note">No se han reconocido palabras en esta sesión. El reconocimiento es opcional y depende del navegador y de su servicio.</p>
+        <div id="speech-summary" hidden>
+          <div class="info-grid audio-grid">
+            <div><strong id="speech-words"></strong><span>Palabras reconocidas</span></div>
+            <div><strong id="speech-rate"></strong><span>Palabras/min de escucha (estimación)</span></div>
+            <div><strong id="speech-fillers"></strong><span>Posibles muletillas reconocidas</span></div>
+            <div><strong id="speech-time"></strong><span>Tiempo de escucha estimado</span></div>
+          </div>
+          <p id="speech-filler-list" class="device-help"></p>
+          <p class="note">El cálculo usa el tiempo de escucha, no solo el tiempo hablando. El reconocedor puede omitir palabras o muletillas; algunas expresiones tienen usos normales. Una captura parcial no representa toda la respuesta.</p>
+          <h3>Transcripción por pregunta</h3>
+          <div id="speech-details" class="speech-details"></div>
         </div>
       </section>
       <p class="note">Estos datos describen la práctica, no evalúan la calidad de las respuestas ni la personalidad.</p>
