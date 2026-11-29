@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.6.0
+
+- Pantalla de preparación con cuatro categorías, tres niveles y selección de 3 a 10 preguntas según el nivel. Banco de 40 preguntas sin repetición durante la sesión.
+- Prueba previa de dispositivos, medidor de señal digital y reutilización de las pistas autorizadas.
+- Análisis acústico independiente de la transcripción; reconocimiento preparado sin capturar palabras antes de comenzar y carga opcional del modelo visual.
+- Registro integrado de audio, habla y visión por respuesta, con identificador y tiempos relativos. Tabla de cobertura y metadatos de configuración en Insights.
+- Conservación de la identidad visual, cálculo de métricas, privacidad y compatibilidad con GitHub Pages.
+- Pruebas y documentación actualizadas. Ver [verificación](docs/verification-0.6.0.md).
+
 ## 0.5.0
 
 - Análisis visual opcional con MediaPipe Pose Landmarker Lite, carga bajo demanda y procesamiento en el navegador.

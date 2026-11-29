@@ -243,3 +243,30 @@ dialog::backdrop { background: #0B1628B8; }
 @media (max-width: 480px) { .pose-grid { grid-template-columns: 1fr; } }
 
 #pose-toggle[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); }
+
+/* Preparación: reutiliza el panel real de dispositivos sin duplicar la captura. */
+.setup-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:24px; align-items:start; }
+.setup-config { position:static; min-width:0; }
+.setup-device-slot { min-width:0; }
+.setup-device-slot .device-panel { height:auto; }
+.setup-fields { display:grid; gap:8px; margin:24px 0; }
+.setup-fields label { font-weight:650; }
+.setup-fields select { width:100%; min-width:0; padding:10px 12px; border:1px solid var(--line); background:var(--surface); color:var(--text); margin-bottom:12px; }
+.setup-fields .device-help { margin:0; }
+.setup-note { background:var(--soft); border-radius:var(--radius); padding:16px; }
+.setup-note h3 { font-size:1rem; }
+.setup-note p { font-size:.94rem; color:var(--muted); margin:0 0 8px; }
+.setup-note p:last-child { margin-bottom:0; }
+.check-option { display:flex; align-items:center; gap:8px; font-size:.88rem; font-weight:600; min-height:44px; margin-top:8px; cursor:pointer; }
+.check-option input { width:18px; height:18px; flex:none; accent-color:var(--accent); }
+.mic-test { margin-top:12px; padding:10px 0; border-top:1px solid var(--line); }
+.mic-test label { display:block; font-size:.84rem; color:var(--muted); }
+.mic-test meter { display:block; width:100%; height:12px; accent-color:var(--accent); margin:8px 0; }
+.mic-test .device-help { margin:0; }
+.session-config { font-size:.94rem; color:var(--accent); font-weight:650; }
+.coverage-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:.88rem; }
+.coverage-table th,.coverage-table td { text-align:left; vertical-align:top; padding:12px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.coverage-table thead th { background:var(--soft); font-weight:650; }
+.coverage-table th:first-child { width:15%; }
+.coverage-table td { color:var(--muted); }
+@media (max-width:760px) { .setup-grid { grid-template-columns:1fr; gap:16px; } .setup-config { grid-row:auto; } .coverage-table th,.coverage-table td { padding:8px 4px; font-size:.76rem; } .coverage-table thead th { hyphens:auto; } }
