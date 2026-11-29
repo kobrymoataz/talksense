@@ -5,6 +5,8 @@ import { createAudioStats, addAudioSample, endAudioSegment, combineAudioStats, s
 import { createAudioMonitor } from './audio-monitor.js';
 import { summarizeSpeech } from './speech.js';
 import { createSpeechRecognition } from './speech-recognition.js';
+import { createPoseStats, addPoseSample, combinePoseStats, summarizePose } from './pose.js';
+import { createPoseMonitor } from './pose-monitor.js';
 
 const $ = id => document.getElementById(id);
 const panels = ['welcome', 'interview', 'result'];
@@ -18,6 +20,10 @@ let audioResponses = [];
 let speechSegments = [];
 let speechResponses = [];
 let micOn = false;
+let cameraOn = false;
+let poseStats = createPoseStats();
+let poseResponses = [];
+let poseState = 'off';
 let speechEnabled = false;
 let speechState = 'off';
 let speechMessage = '';
@@ -103,7 +109,34 @@ function renderDevice(name, device, feminine) {
   }
 }
 
-const camera = createDevice('video', navigator.mediaDevices, state => renderDevice('camera', state, true));
+function renderPoseControls() {
+  const button = $('pose-toggle');
+  button.disabled = !cameraOn || advancing;
+  button.setAttribute('aria-pressed', String(poseMonitor.enabled));
+  button.textContent = poseMonitor.enabled ? (poseState === 'loading' ? 'Cancelar carga del análisis' : 'Desactivar análisis visual') : 'Activar análisis visual';
+  const status = $('pose-status');
+  status.dataset.state = poseState === 'active' ? 'on' : poseState === 'loading' ? 'pending' : poseState;
+  status.textContent = !cameraOn ? 'Activa la cámara para habilitar esta opción.' : ({
+    off: 'Análisis visual desactivado.',
+    loading: 'Cargando el modelo de MediaPipe…',
+    active: 'Análisis visual activo. Los resultados se mostrarán al finalizar.',
+    waiting: 'Análisis en espera: vídeo no disponible, pestaña oculta o cambio de pregunta.',
+    error: 'No se ha podido realizar el análisis visual. Comprueba la conexión y vuelve a intentarlo.'
+  })[poseState];
+}
+
+const poseMonitor = createPoseMonitor({
+  shouldSample: () => Boolean(session && !session.finished && !advancing && !document.hidden && cameraOn),
+  onSample: sample => addPoseSample(poseStats, sample),
+  onStatus: state => { poseState = state; renderPoseControls(); }
+});
+
+const camera = createDevice('video', navigator.mediaDevices, state => {
+  renderDevice('camera', state, true);
+  cameraOn = state.state === 'on';
+  if (!cameraOn) poseMonitor.stop();
+  renderPoseControls();
+});
 const microphone = createDevice('audio', navigator.mediaDevices, state => {
   renderDevice('microphone', state, false);
   micOn = state.state === 'on';
@@ -113,6 +146,7 @@ const microphone = createDevice('audio', navigator.mediaDevices, state => {
 });
 
 function stopDevices() {
+  poseMonitor.stop();
   camera.stop();
   microphone.stop();
 }
@@ -157,6 +191,8 @@ function startInterview() {
   stopDevices();
   audioStats = createAudioStats();
   audioResponses = [];
+  poseStats = createPoseStats();
+  poseResponses = [];
   speechSegments = [];
   speechResponses = [];
   advancing = false;
@@ -192,6 +228,7 @@ function showResult() {
   }
   showAudioResult();
   showSpeechResult();
+  showPoseResult();
   showPanel('result', 'result-title');
 }
 
@@ -257,6 +294,44 @@ function showSpeechResult() {
   }
 }
 
+const poseFields = [
+  ['shoulderTilt', 'pose-shoulders', '°', 'Hombros'],
+  ['headTilt', 'pose-head', '°', 'Cabeza'],
+  ['headOffset', 'pose-offset', '%', 'Nariz respecto a hombros'],
+  ['faceOffset', 'pose-face', '%', 'Nariz entre orejas']
+];
+
+function poseValue(metric, unit) {
+  return metric.mean === null ? 'No disponible' : `${metric.mean.toLocaleString('es-ES', { maximumFractionDigits: 1 })}${unit}`;
+}
+
+function showPoseResult() {
+  const data = summarizePose(combinePoseStats(poseResponses));
+  $('pose-empty').hidden = Boolean(data);
+  $('pose-summary').hidden = !data;
+  const rows = $('pose-details');
+  rows.replaceChildren();
+  if (!data) return;
+  $('pose-frames').textContent = data.frames;
+  $('pose-coverage').textContent = `${data.coverage}% (${data.usable}/${data.frames})`;
+  for (const [name, id, unit] of poseFields) {
+    const metric = data.metrics[name];
+    $(id).textContent = poseValue(metric, unit);
+    $(`${id}-count`).textContent = `${metric.count}/${data.frames} fotogramas válidos`;
+  }
+  for (const [index, stats] of poseResponses.entries()) {
+    const summary = summarizePose(stats);
+    const row = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = `Pregunta ${index + 1}`;
+    const detail = document.createElement('span');
+    detail.textContent = summary ? `${summary.usable}/${summary.frames} fotogramas con datos · ` +
+      poseFields.map(([name, , unit, label]) => `${label}: ${poseValue(summary.metrics[name], unit)} (${summary.metrics[name].count}/${summary.frames})`).join(' · ') : 'Sin datos visuales';
+    row.append(title, detail);
+    rows.append(row);
+  }
+}
+
 async function nextQuestion() {
   if (!session || session.finished || advancing) return;
   const id = sessionId;
@@ -264,6 +339,7 @@ async function nextQuestion() {
   advancing = true;
   $('next').disabled = true;
   renderSpeechControls();
+  renderPoseControls();
   stopClock();
   audioMonitor.breakSegment();
   // El tiempo de respuesta termina al pulsar el botón, no al recibir la transcripción.
@@ -271,6 +347,8 @@ async function nextQuestion() {
   if (id !== sessionId || !session) return;
   audioMonitor.breakSegment();
   audioResponses.push(audioStats);
+  poseResponses.push(poseStats);
+  poseStats = createPoseStats();
   speechResponses.push(speechSegments);
   audioStats = createAudioStats();
   speechSegments = [];
@@ -278,6 +356,7 @@ async function nextQuestion() {
   advancing = false;
   $('next').disabled = false;
   renderSpeechControls();
+  renderPoseControls();
   if (session.finished) showResult();
   else {
     session.questionStart = performance.now();
@@ -296,13 +375,23 @@ function goHome() {
   $('next').disabled = false;
   audioStats = createAudioStats();
   audioResponses = [];
+  poseStats = createPoseStats();
+  poseResponses = [];
   speechSegments = [];
   speechResponses = [];
-  for (const id of ['details', 'audio-details', 'speech-details', 'speech-filler-list', 'completed', 'total', 'audio-measured', 'audio-mean', 'audio-pauses', 'audio-quiet', 'speech-words', 'speech-rate', 'speech-fillers', 'speech-time']) $(id).replaceChildren();
+  for (const id of ['details', 'audio-details', 'speech-details', 'speech-filler-list', 'completed', 'total', 'audio-measured', 'audio-mean', 'audio-pauses', 'audio-quiet', 'speech-words', 'speech-rate', 'speech-fillers', 'speech-time', 'pose-details', 'pose-frames', 'pose-coverage', 'pose-shoulders', 'pose-head', 'pose-offset', 'pose-face', 'pose-shoulders-count', 'pose-head-count', 'pose-offset-count', 'pose-face-count']) $(id).replaceChildren();
   $('speech-summary').hidden = true;
   $('audio-summary').hidden = true;
+  $('pose-summary').hidden = true;
   showPanel('welcome', 'welcome-title');
 }
+
+$('pose-toggle').addEventListener('click', () => {
+  if (!cameraOn || !session || session.finished || advancing) return;
+  if (poseMonitor.enabled) poseMonitor.stop();
+  else poseMonitor.start($('camera-preview'));
+});
+renderPoseControls();
 
 $('speech-toggle').addEventListener('click', () => {
   if (speechEnabled) disableSpeech();

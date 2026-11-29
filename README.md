@@ -19,7 +19,7 @@ La falta de práctica puede dificultar la preparación de una entrevista laboral
 
 ## Estado del proyecto
 
-Versión **0.4.1**. El proyecto está en desarrollo.
+Versión **0.5.0**. El proyecto está en desarrollo.
 
 - Cuatro preguntas, avance manual, temporizador, cancelación y resumen de tiempos (v0.1.0).
 - Acceso opcional e independiente a cámara y micrófono, con vista previa local de vídeo y estado de cada dispositivo (v0.2.0).
@@ -30,13 +30,13 @@ Versión **0.4.1**. El proyecto está en desarrollo.
 - Reconocimiento de voz opcional en español, transcripción por pregunta, estimación de palabras por minuto de escucha y recuento de posibles muletillas (v0.4.0).
 - Identidad visual, inicio, Studio, Insights, temas claro/oscuro, movimiento accesible y confirmación de salida (v0.4.1).
 
-La versión 0.4.1 no modifica los algoritmos de medición ni añade análisis de postura. Consulta el [sistema de diseño](docs/design-system.md), el [registro de cambios](CHANGELOG.md) y las [pruebas](docs/verification-0.4.1.md).
+- Análisis visual opcional con MediaPipe: inclinación proyectada de hombros y cabeza, desplazamientos relativos y cobertura por fotograma y pregunta (v0.5.0).
 
-Todavía no hay detección de postura ni recomendaciones automáticas. TalkSense no guarda grabaciones.
+Consulta el [sistema de diseño](docs/design-system.md), el [registro de cambios](CHANGELOG.md) y las [pruebas de esta versión](docs/verification-0.5.0.md). Todavía no hay recomendaciones automáticas. TalkSense no guarda grabaciones.
 
 ## Tecnologías
 
-HTML, CSS y JavaScript modular; MediaDevices API (`getUserMedia`) para acceder a la cámara y al micrófono. Web Audio API (`AudioContext` y `AnalyserNode`) para analizar la señal. No hay dependencias externas ni servidor de aplicación. Web Speech API (`SpeechRecognition` o `webkitSpeechRecognition`) para la transcripción. Más adelante se evaluarán MediaPipe y síntesis de voz.
+HTML, CSS y JavaScript modular; MediaDevices API (`getUserMedia`) para acceder a la cámara y al micrófono. Web Audio API (`AudioContext` y `AnalyserNode`) para analizar la señal. Web Speech API (`SpeechRecognition` o `webkitSpeechRecognition`) para la transcripción. MediaPipe Tasks Vision 0.10.21 (Pose Landmarker Lite) para el análisis visual: se descarga al activar esta opción. No requiere instalar paquetes npm para ejecutar la aplicación ni un servidor de aplicación. Más adelante se incorporará la síntesis de voz.
 
 ## Ejecutar en local
 
@@ -64,6 +64,8 @@ Para el audio: habla durante unos segundos, guarda silencio al menos un segundo 
 
 Para la transcripción: usa un navegador compatible (por ejemplo, prueba Chrome con conexión a Internet). Activa el micrófono, lee el aviso y pulsa «Activar transcripción». Habla en español, cambia de pregunta y comprueba el informe. Prueba también la desactivación, el rechazo de permisos, una pérdida de conexión y una entrevista sin transcripción. Si el servicio se interrumpe, el botón permite reanudarlo. Los resultados tardíos de una pregunta no deben aparecer en otra.
 
+Para la visión: activa primero la cámara, encuadra la cabeza y los hombros y acepta el procesamiento pulsando «Activar análisis visual». Espera la carga del modelo. Practica varios segundos con los hombros nivelados, después inclina ligeramente la cabeza o los hombros y cambia de pregunta. Comprueba las medias y los recuentos en Insights. Repite con cámara apagada, sin persona visible, con permiso denegado, y con la red desactivada durante la carga. Al salir, verifica que se libera la cámara. La primera descarga requiere conexión y el navegador debe admitir WebAssembly.
+
 ## Organización
 
 ```text
@@ -75,6 +77,8 @@ src/audio.js           Cálculo de nivel RMS y pausas
 src/audio-monitor.js   Captura de muestras con Web Audio API
 src/speech.js          Recuento de palabras y posibles muletillas
 src/speech-recognition.js  Gestión del servicio de reconocimiento
+src/pose.js            Geometría 2D y agregación por fotogramas
+src/pose-monitor.js    Carga de MediaPipe, muestreo y liberación
 src/styles.css         Tokens, componentes, temas, movimiento y diseño adaptable
 assets/brand/           Marca e iconos derivados del logotipo aprobado
 assets/graphics/        Gráfica decorativa Sense Signature
@@ -95,12 +99,25 @@ Se utiliza el reconocimiento del navegador en español (`es-ES`) con resultados 
 
 Las palabras por minuto se estiman dividiendo las palabras reconocidas por el tiempo de escucha estimado. No equivalen a la velocidad real del habla: incluyen silencios dentro de la escucha y pueden faltar fragmentos. Si no hay texto reconocido, no se presenta una velocidad de cero. Se cuentan apariciones de «eh», «em», «mmm», «pues», «bueno» y «o sea» como **posibles muletillas**, sin interpretar el contexto. El motor puede omitirlas. La transcripción y la cobertura estimada por pregunta permiten interpretar los datos parciales.
 
+## Cómo se analiza la postura
+
+Se utiliza [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js) en modo vídeo, con un único cuerpo y ejecución CPU. El SDK fijado a 0.10.21 se carga desde jsDelivr y el modelo Lite float16/1 desde Google. No se descargan hasta solicitar el análisis visual. Se intenta procesar un nuevo fotograma cada 333 ms, además del tiempo que tarda la inferencia, sin muestrear cuando la pestaña está oculta, cambia la pregunta, falta señal o la cámara está desactivada. No se conservan fotogramas ni coordenadas: solo sumas y contadores temporales.
+
+Se usan los puntos 0 (nariz), 2 y 5 (ojos), 7 y 8 (orejas), 11 y 12 (hombros). Se descartan puntos fuera de imagen, visibilidad inferior a 0,6, presencia insuficiente cuando se ofrece y pares casi coincidentes. Las coordenadas normalizadas se convierten a píxeles para respetar la relación de aspecto. Las medias requieren tres fotogramas válidos para cada indicador:
+
+- Inclinación de hombros: ángulo absoluto de la línea entre ambos hombros respecto a la horizontal.
+- Inclinación de cabeza: ángulo absoluto de la línea entre los ojos.
+- Desplazamiento de nariz respecto a hombros: distancia horizontal al punto medio de los hombros, dividida por la separación proyectada de los hombros y expresada en porcentaje.
+- Descentrado de nariz entre orejas: distancia horizontal al punto medio de las orejas, dividida por la separación horizontal de ambas orejas y expresada en porcentaje. Es una referencia geométrica, no un ángulo de giro ni contacto visual.
+
+Las medias globales se ponderan por el número de fotogramas válidos para cada indicador. La cobertura indica cuántos fotogramas analizados tienen alguna medida válida; no es cobertura temporal ni una puntuación. Un cero medido se distingue de una medida no disponible. El encuadre, perspectiva, iluminación y oclusión pueden alterar estas aproximaciones. No se estima emoción, personalidad, calidad de postura ni idoneidad laboral. La captura se detiene al desactivar la cámara, salir, terminar o abandonar la página; el modelo se libera y las descargas pendientes se descartan al finalizar si ya no se necesitan.
+
 ## Próximos pasos
 
-La siguiente versión (0.5.0) incorporará la visión por computador para observar la postura y la orientación de la cabeza. El plan completo está en [docs/plan.md](docs/plan.md).
+La siguiente versión (0.6.0) integrará el flujo de entrevista y las distintas modalidades, revisando su coordinación temporal, cobertura y compatibilidad. El plan completo está en [docs/plan.md](docs/plan.md).
 
 ## Alcance y privacidad
 
-La aplicación está pensada para practicar, no para seleccionar candidatos ni inferir emociones o personalidad. El análisis acústico y la vista previa de la cámara se realizan localmente. La transcripción es una función separada y requiere una acción explícita: según el navegador, el servicio de reconocimiento puede enviar el audio a sus servidores y aplicar sus propias condiciones de privacidad. Consulta el aviso antes de activarla. TalkSense no almacena ni envía grabaciones a un servidor propio. Las métricas y el texto reconocido se conservan en memoria hasta volver al inicio o cerrar la página. Evita usar información personal o confidencial en las respuestas. La cámara y el micrófono solo se solicitan al pulsar sus botones. No deben subirse grabaciones, credenciales ni datos de participantes al repositorio.
+La aplicación está pensada para practicar, no para seleccionar candidatos ni inferir emociones o personalidad. El análisis acústico, la vista previa de la cámara y la inferencia visual se realizan localmente. MediaPipe requiere descargar el SDK y el modelo desde servicios externos. La [documentación de MediaPipe](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/web/vision/README.md#privacy-notice) indica que las entradas (imágenes y vídeo) se procesan en el dispositivo y que el SDK puede comunicar métricas de rendimiento y uso a Google. Esta función es opcional; el resto de la entrevista no depende de ella. La transcripción es una función separada y requiere una acción explícita: según el navegador, el servicio de reconocimiento puede enviar el audio a sus servidores y aplicar sus propias condiciones de privacidad. Consulta el aviso antes de activarla. TalkSense no almacena ni envía grabaciones a un servidor propio. Las métricas y el texto reconocido se conservan en memoria hasta volver al inicio o cerrar la página. Evita usar información personal o confidencial en las respuestas. La cámara y el micrófono solo se solicitan al pulsar sus botones. No deben subirse grabaciones, credenciales ni datos de participantes al repositorio.
 
 La única preferencia que se conserva localmente es el tema visual (`talksense-theme`). No se almacena el contenido de la entrevista en el navegador de forma persistente.
