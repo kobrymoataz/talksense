@@ -10,8 +10,8 @@ Propuesta de trabajo para revisar en equipo. Cada versión debe poder ejecutarse
 | 0.4.0 | Voz a texto | Obtener transcripción cuando esté disponible; estimar palabras por minuto y muletillas. Informar si no se puede medir. |
 | 0.4.1 | Identidad visual y experiencia | Rediseñar inicio, Studio e Insights; conservar las funciones; probar temas, tamaños y navegación. |
 | 0.5.0 | Visión | Medir inclinaciones y referencias geométricas de cabeza/hombros con MediaPipe; distinguir cobertura y datos no disponibles. Verificar con cámara real. |
-| 0.6.0 | Integración | Realizar la sesión sin interrupciones y recoger métricas con marcas de tiempo. |
-| 0.7.0 | Informe | Mostrar datos medidos, gráficas y recomendaciones sencillas; distinguir las métricas no disponibles. |
+| 0.6.0 | Integración | Preparar dispositivos, elegir categoría/nivel/cantidad, seleccionar preguntas únicas y reunir las modalidades con tiempos y cobertura por respuesta. |
+| 0.7.0 | Informe | Mostrar recomendaciones explicables por respuesta, comparaciones interactivas y revisión individual; excluir capturas insuficientes y distinguir datos ausentes. |
 | 0.8.0 | Síntesis y accesibilidad | Leer el informe mediante TTS, detener la lectura, utilizar teclado y adaptar la interfaz. |
 | 0.9.0 | Evaluación | Probar con voluntarios, recoger problemas de uso y corregir errores. |
 | 1.0.0 | Entrega | Documentación, pruebas, instrucciones de ejecución y demostración reproducible. |
