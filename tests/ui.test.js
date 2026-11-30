@@ -31,3 +31,19 @@ test('la versión visible coincide con package.json y existe reducción de movim
   assert.ok(html.includes(`Versión ${version}`));
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('la preparación empieza oculta y el panel de dispositivos conserva una única instancia', () => {
+  assert.match(html, /<section id="setup"[^>]*\bhidden/);
+  assert.equal(ids.filter(id => id === 'device-panel').length, 1);
+  assert.match(app, /\$\('setup-devices'\)\.append\(\$\('device-panel'\)\)/);
+  assert.match(app, /\$\('studio-grid'\)\.append\(\$\('device-panel'\)\)/);
+});
+
+test('Insights mantiene los controles de revisión etiquetados y limpia los datos al reiniciar', () => {
+  const view = read('src/insights-view.js');
+  for (const match of view.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.includes(match[1]), match[1]);
+  for (const name of ['comparison-metric','review-question']) assert.ok(html.includes(`for="${name}"`));
+  assert.match(app, /showInsights\(session\)/);
+  assert.match(app, /clearInsights\(\)/);
+  assert.ok(!view.includes('innerHTML'));
+});

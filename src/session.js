@@ -5,16 +5,26 @@ export const questions = [
   { text: '¿Cuáles son tus principales fortalezas?', hint: 'Intenta acompañar tu respuesta con un ejemplo.' }
 ];
 
-export function createSession(now) {
-  return { index: 0, questionStart: now, responses: [], finished: false };
+export function createSession(now, questionList = questions, config = null) {
+  if (!questionList.length) throw new RangeError('La entrevista necesita preguntas.');
+  return { index: 0, startedAt: now, questionStart: now, questions: [...questionList],
+    config, responses: [], finished: false };
 }
 
-export function completeQuestion(session, now) {
+export function completeQuestion(session, now, analysis) {
   if (session.finished) return session;
   const durationMs = Math.max(0, now - session.questionStart);
-  const responses = [...session.responses, { index: session.index, durationMs }];
-  const finished = responses.length === questions.length;
+  const response = { index: session.index, durationMs };
+  if (analysis !== undefined) {
+    response.questionId = session.questions[session.index].id ?? String(session.index);
+    response.startMs = Math.max(0, session.questionStart - session.startedAt);
+    response.endMs = response.startMs + durationMs;
+    response.analysis = analysis;
+  }
+  const responses = [...session.responses, response];
+  const finished = responses.length === session.questions.length;
   return {
+    ...session,
     index: finished ? session.index : session.index + 1,
     questionStart: now,
     responses,
